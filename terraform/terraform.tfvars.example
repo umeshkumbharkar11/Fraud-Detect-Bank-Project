@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and fill YOUR values before apply:
+#   cp terraform.tfvars.example terraform.tfvars
+aws_region    = "ap-south-1"
+environment   = "lab"
+admin_cidr    = "203.0.113.5/32"   # <-- YOUR public IP/32 (check: curl ifconfig.me)
+key_pair_name = "fraudshield-key"   # <-- existing EC2 key pair in ap-south-1
+alert_email   = "you@example.com"   # <-- your email for SNS alerts
+# db_password: do NOT put here. Use environment variable:
+#   export TF_VAR_db_password='YourStrongPassword123!'

@@ -1,0 +1,8 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+redis==5.2.1
+# Optional ML layer — engine runs rule-only if these fail to install.
+# Remove the two lines below for a slim image without the ML model.
+scikit-learn==1.6.0
+numpy==2.2.1

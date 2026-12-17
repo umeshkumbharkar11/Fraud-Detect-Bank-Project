@@ -1,0 +1,29 @@
+# Secrets — never commit
+.env
+*.pem
+*.key
+
+# Node / Python
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+crash.log
+
+# Docker / misc
+*.log
+.DS_Store
+
+# Terraform local backend config + state
+terraform/backend.hcl
+terraform/terraform.tfvars
+*.tfstate
+*.tfstate.backup
+.terraform/

@@ -1,0 +1,134 @@
+# FraudShield — local full-stack run (mirrors the AWS 3-tier design)
+# Usage:  cp .env.example .env && docker compose up --build
+# Portal: http://localhost:8080 | Grafana: http://localhost:3002 (admin/admin)
+# Prometheus: http://localhost:9090
+
+services:
+  # ---------- Tier 1: Frontend ----------
+  frontend:
+    build: ./frontend
+    container_name: fraudshield-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      loan-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------- Tier 2: Application services ----------
+  loan-api:
+    build: ./services/loan-api
+    container_name: fraudshield-loan-api
+    environment:
+      PORT: "3000"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-fraudshield}
+      DB_USER: ${DB_USER:-fraudshield_app}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me-local-only}
+      FRAUD_ENGINE_URL: http://fraud-engine:8000
+      NOTIFY_URL: http://notify-service:3001
+      FRAUD_TEAM_EMAIL: ${FRAUD_TEAM_EMAIL:-fraud-team@example.com}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fraud-engine:
+        condition: service_healthy
+      notify-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  fraud-engine:
+    build: ./services/fraud-engine
+    container_name: fraudshield-fraud-engine
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notify-service:
+    build: ./services/notify-service
+    container_name: fraudshield-notify
+    environment:
+      PORT: "3001"
+      AWS_ENABLED: "false" # local: logs notifications instead of SNS/SES
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+
+  # ---------- Tier 3: Data ----------
+  postgres:
+    image: postgres:16-alpine
+    container_name: fraudshield-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-fraudshield}
+      POSTGRES_USER: ${DB_USER:-fraudshield_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-local-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-fraudshield_app} -d ${DB_NAME:-fraudshield}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: fraudshield-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # ---------- Monitoring ----------
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: fraudshield-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - promdata:/prometheus
+    depends_on:
+      - loan-api
+      - fraud-engine
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: fraudshield-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3002:3000"
+    volumes:
+      - grafanadata:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  promdata:
+  grafanadata:

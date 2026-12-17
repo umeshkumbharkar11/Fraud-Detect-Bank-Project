@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudShield Loan Portal — Apply Safely</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>🛡️ FraudShield Loan Portal</h1>
+      <p class="tagline">Every application is protected by a 5-step fraud prevention framework:
+        AI monitoring 🤖 · Encryption 🔐 · Biometric check 👆 · Regular audits 🧾 · Customer awareness 📢</p>
+      <nav>
+        <a href="#apply">Apply for a Loan</a>
+        <a href="#status">Check Status</a>
+        <a href="#awareness">Fraud Awareness</a>
+        <a href="#report">Report Fraud / QR Scam</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ============ APPLY ============ -->
+    <section id="apply" class="card">
+      <h2>📝 Apply for a Loan</h2>
+      <p class="hint">Your data is encrypted in transit (TLS) and at rest (KMS). Never share OTPs with anyone — we will never ask.</p>
+      <form id="apply-form">
+        <div class="grid">
+          <label>Full name (as on PAN)
+            <input name="fullName" required maxlength="100" placeholder="e.g. Ulhas Narwade" />
+          </label>
+          <label>Mobile number
+            <input name="mobile" required pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" />
+          </label>
+          <label>Email
+            <input name="email" type="email" required placeholder="you@example.com" />
+          </label>
+          <label>PAN
+            <input name="pan" required pattern="[A-Z]{5}[0-9]{4}[A-Z]" placeholder="ABCDE1234F" style="text-transform:uppercase" />
+          </label>
+          <label>Date of birth
+            <input name="dob" type="date" required />
+          </label>
+          <label>City (current)
+            <input name="city" required maxlength="60" placeholder="e.g. Pune" />
+          </label>
+          <label>KYC address city (as on Aadhaar)
+            <input name="kycCity" required maxlength="60" placeholder="e.g. Pune" />
+          </label>
+          <label>Name on Aadhaar
+            <input name="aadhaarName" required maxlength="100" placeholder="Must match PAN name" />
+          </label>
+          <label>Loan amount (₹)
+            <input name="amount" type="number" required min="10000" max="5000000" step="1000" placeholder="500000" />
+          </label>
+          <label>Monthly income (₹)
+            <input name="monthlyIncome" type="number" required min="10000" step="1000" placeholder="80000" />
+          </label>
+          <label>Loan purpose
+            <select name="purpose" required>
+              <option value="">Select…</option>
+              <option>Home renovation</option>
+              <option>Education</option>
+              <option>Medical</option>
+              <option>Business</option>
+              <option>Personal</option>
+            </select>
+          </label>
+          <label>Selfie / biometric consent 👆
+            <select name="biometricConsent" required>
+              <option value="">Select…</option>
+              <option value="yes">I consent to face-match verification</option>
+              <option value="no">I do not consent</option>
+            </select>
+          </label>
+        </div>
+        <button type="submit" class="btn-primary">Submit Application Securely 🔐</button>
+        <p id="apply-result" class="result" role="status"></p>
+      </form>
+    </section>
+
+    <!-- ============ STATUS ============ -->
+    <section id="status" class="card">
+      <h2>🔎 Check Application Status</h2>
+      <form id="status-form" class="inline-form">
+        <input name="applicationId" required placeholder="Application ID (e.g. 1)" />
+        <button type="submit" class="btn-secondary">Check</button>
+      </form>
+      <p id="status-result" class="result" role="status"></p>
+    </section>
+
+    <!-- ============ AWARENESS ============ -->
+    <section id="awareness" class="card awareness">
+      <h2>📢 Fraud Awareness — Protect Yourself</h2>
+      <ul>
+        <li>🚫 <strong>Never scan a QR code to <em>receive</em> money.</strong> QR codes are only for paying. A "refund QR" is always a scam.</li>
+        <li>🔑 <strong>Never share OTP, PIN, CVV or passwords</strong> — no bank or finance company will ever ask.</li>
+        <li>📞 Beware of calls claiming "your loan is pre-approved, pay processing fee first." Genuine lenders deduct fees from the loan, never ask upfront payment to a personal account.</li>
+        <li>🌐 Always check the website URL spelling before entering details. Bookmark the official site.</li>
+        <li>📱 Enable biometric lock + MFA on your finance apps.</li>
+        <li>🧾 Check your credit report regularly — unknown loans mean identity theft. Report immediately.</li>
+      </ul>
+    </section>
+
+    <!-- ============ REPORT ============ -->
+    <section id="report" class="card">
+      <h2>🚨 Report Fraud / QR Scam</h2>
+      <p class="hint">Received a suspicious QR code, call or message? Report it — our fraud team tracks patterns and updates awareness campaigns.</p>
+      <form id="report-form">
+        <div class="grid">
+          <label>Your mobile
+            <input name="mobile" required pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" />
+          </label>
+          <label>Scam type
+            <select name="scamType" required>
+              <option value="">Select…</option>
+              <option>QR code scam</option>
+              <option>Fake loan call</option>
+              <option>Phishing link / SMS</option>
+              <option>Fake app</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </div>
+        <label>Describe what happened
+          <textarea name="description" required rows="4" maxlength="1000"
+            placeholder="e.g. Received a WhatsApp QR code claiming ₹10,000 cashback refund from a fake finance company…"></textarea>
+        </label>
+        <button type="submit" class="btn-primary">Submit Report</button>
+        <p id="report-result" class="result" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>🛡️ FraudShield — a learning project inspired by Bajaj Finance's public 5-step fraud prevention framework. Not affiliated with Bajaj Finance.</p>
+      <p>© 2026 Cloud Messenger™ · Learn • Build • Visualize • Troubleshoot • Grow · Made with care by Cloud Messenger™</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

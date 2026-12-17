@@ -1,0 +1,43 @@
+# FraudShield alert rules (mirror the CloudWatch alarms in terraform/monitoring.tf)
+groups:
+  - name: fraudshield
+    rules:
+      - alert: FraudBlockSpike
+        expr: increase(fraudshield_decisions_total{decision="BLOCK"}[1h]) > 20
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🚨 Fraud BLOCK spike: >20 blocked applications in 1 hour (possible attack)"
+
+      - alert: FraudReviewSpike
+        expr: increase(fraudshield_decisions_total{decision="REVIEW"}[1h]) > 50
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "🟡 Manual-review queue growing fast (>50/hour)"
+
+      - alert: LoanApiDown
+        expr: up{job="loan-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🔴 loan-api is down"
+
+      - alert: FraudEngineDown
+        expr: up{job="fraud-engine"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🔴 fraud-engine is down — applications defaulting to manual REVIEW"
+
+      - alert: QrScamReportSpike
+        expr: increase(fraudshield_fraud_reports_total[1h]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "📱 QR-scam reports spiking — possible new scam campaign, update awareness page"
